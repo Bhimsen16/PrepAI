@@ -1,5 +1,7 @@
 from fastapi import APIRouter, UploadFile, File, HTTPException
 from app.services.pdf_service import extract_text_from_pdf
+from app.services.text_cleaner import clean_pdf_text
+from app.services.keyword_extractor import extract_keywords
 
 router = APIRouter()
 
@@ -12,15 +14,23 @@ async def upload_pdf(file: UploadFile = File(...)):
     # Read file contents into memory
     contents = await file.read()
     
-    # Extract text using service function
-    extracted_text = extract_text_from_pdf(contents)
+    # Extract raw text grom pdf
+    raw_text = extract_text_from_pdf(contents)
     
-    if not extracted_text.strip():
+    if not raw_text.strip():
         raise HTTPException(status_code=400, detail="Could not extract text from PDF. File might be empty or image-based.")
-    
+
+    # Clean the raw text
+    cleaned_text = clean_pdf_text(raw_text)
+
+    # Extract top 10 study keywords
+    keywords = extract_keywords(cleaned_text, top_n=10)
+
     return {
         "filename": file.filename,
-        "character_count": len(extracted_text),
-        "preview": extracted_text[:500] + "...",  # First 500 characters
-        "full_text": extracted_text
+        "raw_character_count": len(raw_text),
+        "cleaned_character_count": len(cleaned_text),
+        "top_keywords": keywords,
+        "preview": cleaned_text[:500] + "...",  # First 500 characters
+        "full_cleaned_text": cleaned_text,
     }

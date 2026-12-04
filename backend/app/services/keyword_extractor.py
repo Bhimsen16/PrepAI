@@ -10,7 +10,9 @@ STOP_WORDS = {
     "under", "again", "further", "then", "once", "here", "there", "all",
     "any", "both", "each", "few", "more", "most", "other", "some", "such",
     "no", "nor", "not", "only", "own", "same", "so", "than", "too", "very",
-    "s", "t", "can", "will", "just", "don", "should", "now", "of", "for", "with"
+    "can", "will", "just", "should", "now", "of", "for", "with", "into",
+    "like", "using", "used", "also", "based", "between", "through", "during",
+    "pdf", "page", "slide", "notes", "chapter", "example"
 }
 
 def extract_keywords(cleaned_text: str, top_n: int = 10) -> list[dict]:

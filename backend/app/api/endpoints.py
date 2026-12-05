@@ -1,4 +1,7 @@
-from fastapi import APIRouter, UploadFile, File, HTTPException
+from fastapi import APIRouter, UploadFile, File, HTTPException, Depends
+from sqlalchemy.orm import Session
+from app.core.database import get_db
+from app.models import StudyDocument, Flashcard
 from app.services.pdf_service import extract_text_from_pdf
 from app.services.text_cleaner import clean_pdf_text
 from app.services.keyword_extractor import extract_keywords
@@ -8,7 +11,7 @@ from app.services.flashcard_generator import generate_flashcards
 router = APIRouter()
 
 @router.post("/upload-pdf")
-async def upload_pdf(file: UploadFile = File(...)):
+async def upload_pdf(file: UploadFile = File(...), db: Session = Depends(get_db)):
     # Validate file type
     if not file.filename.endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Only PDF files are supported.")
@@ -34,13 +37,64 @@ async def upload_pdf(file: UploadFile = File(...)):
     # Generate active-recall flashcards
     flashcards = generate_flashcards(cleaned_text, keywords, max_cards=5)
 
+    # 1. Save parent document record
+    db_doc = StudyDocument(filename=file.filename, summary=summary)
+    db.add(db_doc)
+    db.commit()
+    db.refresh(db_doc)
+
+    # 2. Save associated flashcards
+    for card in flashcards:
+        db_card = Flashcard(
+            document_id=db_doc.id,
+            front=card["front"],
+            back=card["back"],
+            context_keyword=card["context_keyword"]
+        )
+        db.add(db_card)
+    db.commit()
+
     return {
-        "filename": file.filename,
-        "raw_character_count": len(raw_text),
-        "cleaned_character_count": len(cleaned_text),
+        "document_id": db_doc.id,
+        "filename": db_doc.filename,
+        "summary": db_doc.summary,
         "top_keywords": keywords,
-        "summary": summary,
-        "flashcards": flashcards,
-        "preview": cleaned_text[:500] + "...",  # First 500 characters
-        "full_cleaned_text": cleaned_text,
+        "flashcards": flashcards
+    }
+
+@router.get("/documents")
+def list_documents(db: Session = Depends(get_db)):
+    """Returns all saved Loksewa study documents."""
+    docs = db.query(StudyDocument).order_by(StudyDocument.created_at.desc()).all()
+    return [
+        {
+            "id": doc.id,
+            "filename": doc.filename,
+            "summary": doc.summary,
+            "flashcard_count": len(doc.flashcards),
+            "created_at": doc.created_at
+        }
+        for doc in docs
+    ]
+
+@router.get("/documents/{document_id}/flashcards")
+def get_document_flashcards(document_id: int, db: Session = Depends(get_db)):
+    """Retrieves all flashcards for a specific saved document."""
+    doc = db.query(StudyDocument).filter(StudyDocument.id == document_id).first()
+    if not doc:
+        raise HTTPException(status_code=404, detail="Study document not found.")
+
+    return {
+        "document_id": doc.id,
+        "filename": doc.filename,
+        "summary": doc.summary,
+        "flashcards": [
+            {
+                "id": card.id,
+                "front": card.front,
+                "back": card.back,
+                "context_keyword": card.context_keyword
+            }
+            for card in doc.flashcards
+        ]
     }

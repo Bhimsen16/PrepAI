@@ -1,5 +1,5 @@
 import re
-from collections import Counter
+from sklearn.feature_extraction.text import TfidfVectorizer
 
 # Standard stop words to ignore during keyword ranking
 STOP_WORDS = {
@@ -17,25 +17,46 @@ STOP_WORDS = {
 
 def extract_keywords(cleaned_text: str, top_n: int = 10) -> list[dict]:
     """
-    Extracts top study terms and frequencies from cleaned text.
-    Returns a list of dicts: [{"keyword": "government", "count": 12}]
+    Extracts top domain-specific keywords using scikit-learn's TF-IDF across sentences.
     """
-    if not cleaned_text:
+    if not cleaned_text or not cleaned_text.strip():
         return []
 
-    # Convert text to lowercase and extract words (3+ letters long)
-    words = re.findall(r'\b[a-zA-Z]{3,}\b', cleaned_text.lower())
+    # Split text into sentences to treat each sentence as a mini-document for IDF scoring
+    sentences = [s.strip() for s in re.split(r'(?<=[.!?])\s+', cleaned_text) if len(s.split()) >= 4]
+    if not sentences:
+        sentences = [cleaned_text]
 
-    # Filter out common stop words
-    filtered_words = [word for word in words if word not in STOP_WORDS]
+    vectorizer = TfidfVectorizer(
+        stop_words="english",
+        token_pattern=r"(?u)\b[a-zA-Z][a-zA-Z0-9-]{2,}\b",  # Keeps terms like TF-IDF, C#, IPv4
+        max_features=100
+    )
 
-    # Count frequencies
-    word_counts = Counter(filtered_words)
+    try:
+        tfidf_matrix = vectorizer.fit_transform(sentences)
+    except ValueError:
+        return []
 
-    # Format top N keywords
-    top_keywords = [
-        {"keyword": word, "count": count}
-        for word, count in word_counts.most_common(top_n)
-    ]
+    feature_names = vectorizer.get_feature_names_out()
+    # Sum TF-IDF weights across all sentences to find the highest-value terms
+    scores = tfidf_matrix.sum(axis=0).A1
 
-    return top_keywords
+    ranked = sorted(
+        zip(feature_names, scores),
+        key=lambda x: x[1],
+        reverse=True
+    )
+
+    keywords = []
+    for word, score in ranked:
+        if word.lower() in STOP_WORDS:
+            continue
+        keywords.append({
+            "keyword": word,
+            "score": round(float(score), 4)
+        })
+        if len(keywords) >= top_n:
+            break
+
+    return keywords

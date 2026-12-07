@@ -13,7 +13,7 @@ def generate_summary(cleaned_text: str, keywords: list[dict], num_sentences: int
         return cleaned_text
 
     # 2. Create a lookup dictionary of keyword weights: {"government": 12, ...}
-    keyword_weights = {item["keyword"]: item["count"] for item in keywords}
+    keyword_weights = {item["keyword"]: item.get("score", 1.0) for item in keywords}
 
     # 3. Score each sentence based on the keywords it contains
     scored_sentences = []

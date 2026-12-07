@@ -98,3 +98,14 @@ def get_document_flashcards(document_id: int, db: Session = Depends(get_db)):
             for card in doc.flashcards
         ]
     }
+
+@router.delete("/documents/{document_id}")
+def delete_document(document_id: int, db: Session = Depends(get_db)):
+    """Deletes a study document and all its associated flashcards."""
+    doc = db.query(StudyDocument).filter(StudyDocument.id == document_id).first()
+    if not doc:
+        raise HTTPException(status_code=404, detail="Study document not found.")
+    
+    db.delete(doc)
+    db.commit()
+    return {"message": f"Document '{doc.filename}' and its flashcards were deleted."}

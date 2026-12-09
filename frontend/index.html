@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prep AI — Loksewa Micro-Learning & Assessment</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <script src="./script.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Prep AI</h1>
+      <p>Loksewa Aayog Micro-Learning, Flashcard & MCQ Generator</p>
+    </header>
+
+    <!-- Upload Section -->
+    <div class="card">
+      <div class="upload-box">
+        <input type="file" id="pdfInput" accept=".pdf" />
+        <button id="uploadBtn" onclick="uploadPDF()">Generate Study Deck</button>
+      </div>
+      <p id="statusMsg" style="color: var(--muted); margin: 0.8rem 0 0; font-size: 0.9rem;"></p>
+    </div>
+
+    <!-- Results Section -->
+    <div id="results">
+      <div class="card">
+        <h2>Extractive Summary</h2>
+        <p id="summaryText" style="line-height: 1.6; color: #e2e8f0;"></p>
+        <h3>Top TF-IDF Keywords</h3>
+        <div id="keywordsBox"></div>
+      </div>
+
+      <div class="card">
+        <h2>Active-Recall Flashcards <span style="font-size: 0.85rem; color: var(--muted); font-weight: normal;">(Click a card to reveal answer)</span></h2>
+        <div id="flashcardsBox"></div>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h2>Loksewa Practice MCQs</h2>
+          <div class="score-banner" id="scoreDisplay">Score: 0 / 0</div>
+        </div>
+        <div id="mcqsBox"></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

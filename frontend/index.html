@@ -1,50 +1,77 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Prep AI — Loksewa Micro-Learning & Assessment</title>
-  <link rel="stylesheet" href="./css/style.css">
-  <script src="./script.js"></script>
-</head>
-<body>
-  <div class="container">
-    <header>
-      <h1>Prep AI</h1>
-      <p>Loksewa Aayog Micro-Learning, Flashcard & MCQ Generator</p>
-    </header>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Prep AI — Loksewa Micro-Learning & Assessment</title>
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="pill">Loksewa Aayog Edge Micro-Learning</div>
+        <h1>Prep AI</h1>
+        <p>
+          Automated PDF Summarization, Active-Recall Flashcard & MCQ Generator
+        </p>
+      </header>
 
-    <!-- Upload Section -->
-    <div class="card">
-      <div class="upload-box">
-        <input type="file" id="pdfInput" accept=".pdf" />
-        <button id="uploadBtn" onclick="uploadPDF()">Generate Study Deck</button>
-      </div>
-      <p id="statusMsg" style="color: var(--muted); margin: 0.8rem 0 0; font-size: 0.9rem;"></p>
-    </div>
-
-    <!-- Results Section -->
-    <div id="results">
+      <!-- Upload & Saved Decks Card -->
       <div class="card">
-        <h2>Extractive Summary</h2>
-        <p id="summaryText" style="line-height: 1.6; color: #e2e8f0;"></p>
-        <h3>Top TF-IDF Keywords</h3>
-        <div id="keywordsBox"></div>
-      </div>
-
-      <div class="card">
-        <h2>Active-Recall Flashcards <span style="font-size: 0.85rem; color: var(--muted); font-weight: normal;">(Click a card to reveal answer)</span></h2>
-        <div id="flashcardsBox"></div>
-      </div>
-
-      <div class="card">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <h2>Loksewa Practice MCQs</h2>
-          <div class="score-banner" id="scoreDisplay">Score: 0 / 0</div>
+        <div class="upload-box">
+          <label class="file-label" for="pdfInput">
+            <span id="fileNameDisplay">Choose Loksewa Study PDF...</span>
+            <input type="file" id="pdfInput" accept=".pdf" />
+          </label>
+          <button id="uploadBtn" onclick="uploadPDF()">
+            Generate Study Deck
+          </button>
         </div>
-        <div id="mcqsBox"></div>
+
+        <div class="saved-bar">
+          <label for="savedDocsSelect">Or load from SQLite history:</label>
+          <select id="savedDocsSelect" onchange="loadSavedDocument(this.value)">
+            <option value="">-- Select a saved document --</option>
+          </select>
+        </div>
+
+        <p id="statusMsg" class="status-msg"></p>
+      </div>
+
+      <!-- Results Section -->
+      <div id="results">
+        <div class="card">
+          <h2>Extractive Summary</h2>
+          <p id="summaryText" class="summary-text"></p>
+          <div id="keywordsSection">
+            <h3>Top TF-IDF Keywords</h3>
+            <div id="keywordsBox"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            Active-Recall Flashcards
+            <span class="hint">(Click card to flip)</span>
+          </h2>
+          <div id="flashcardsBox"></div>
+        </div>
+
+        <div class="card" id="mcqCard">
+          <div class="mcq-header">
+            <h2>Loksewa Practice MCQs</h2>
+            <div class="mcq-controls">
+              <span class="score-banner" id="scoreDisplay">Score: 0 / 0</span>
+              <button class="secondary-btn" onclick="retryQuiz()">
+                Retry Quiz
+              </button>
+            </div>
+          </div>
+          <div id="mcqsBox"></div>
+        </div>
       </div>
     </div>
-  </div>
-</body>
+
+    <script src="./script.js"></script>
+  </body>
 </html>
